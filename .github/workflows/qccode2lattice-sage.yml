@@ -1,0 +1,32 @@
+name: QCCode2Lattice SageMath tests
+
+on:
+  push:
+    branches:
+      - integrate-qccode2lattice
+    paths:
+      - 'QCCode2Lattice/**'
+      - '.github/workflows/qccode2lattice-sage.yml'
+  pull_request:
+    paths:
+      - 'QCCode2Lattice/**'
+      - '.github/workflows/qccode2lattice-sage.yml'
+
+jobs:
+  sage:
+    runs-on: ubuntu-latest
+    container:
+      image: sagemath/sagemath:latest
+      options: --user root
+    defaults:
+      run:
+        shell: bash
+        working-directory: QCCode2Lattice
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check SymPy dependency
+        run: sage -python -c "import sympy" || sage -pip install 'sympy>=1.12'
+      - name: Run Python tests in SageMath
+        run: PYTHONPATH=. sage -python tests/run_tests.py
+      - name: Cross-check against SageMath
+        run: PYTHONPATH=. sage -python tests/sage_checks.py
